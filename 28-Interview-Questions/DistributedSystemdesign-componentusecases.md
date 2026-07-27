@@ -923,3 +923,576 @@ If you have limited time, prioritize these:
 For your interview goals (Principal Software Engineer and AI Engineer), mastering these topics—and being able to explain trade-offs,
 failure modes, and mitigation strategies—is typically more valuable than memorizing dozens of end-to-end designs like "Design Twitter" or "Design Uber."
 
+
+# 🚀 Production System Design Scenarios (40 Interview Questions)
+
+A curated collection of **40 production-grade system design interview scenarios** covering scalability, distributed systems, microservices, databases, caching, messaging, consistency, and real-world architecture challenges.
+
+---
+
+# Table of Contents
+
+- [Part 1: Scaling Your Backend](#part-1-scaling-your-backend)
+- [Part 2: Microservices & APIs](#part-2-microservices--apis)
+- [Part 3: Data Consistency & Replication](#part-3-data-consistency--replication)
+- [Part 4: System Design Patterns](#part-4-system-design-patterns)
+- [Part 5: Advanced Topics & Interview Prep](#part-5-advanced-topics--interview-prep)
+
+---
+
+# Part 1: Scaling Your Backend
+
+## Handling Millions of Users
+
+### Q1. Design an API for 1 Million Requests per Second
+Your backend API must handle **1 million requests per second**.
+
+**Question:**
+How would you design the architecture?
+
+---
+
+### Q2. Service Discovery in Auto-Scaling Environments
+Service A depends on Services B, C, and D.
+
+All services auto-scale, so IP addresses constantly change.
+
+**Question:**
+Why doesn't the system break? How do services discover each other?
+
+---
+
+### Q3. Database Performance Bottleneck
+Your database handles:
+
+- 1 million reads
+- 1 million writes
+
+Both operations are slow.
+
+Scaling isn't the answer.
+
+**Question:**
+How would you improve performance?
+
+---
+
+### Q4. Microservice Communication
+Two microservices need to communicate.
+
+**Question:**
+
+- What communication options are available?
+- How do you choose between them?
+
+---
+
+### Q5. API Pagination
+Your API returns **1 million records**.
+
+**Question:**
+How would you design pagination for performance and scalability?
+
+---
+
+### Q6. Monolith to Microservices Migration
+A monolith application was extremely fast.
+
+After migrating to microservices over the weekend:
+
+- Same traffic
+- Same users
+- Performance became much worse
+
+**Question:**
+What actually broke?
+
+---
+
+### Q7. Database Sharding Hotspot
+You sharded a database by **User ID**.
+
+There are **500 million records**.
+
+One celebrity joins your platform.
+
+Their shard suddenly receives massive traffic.
+
+**Question:**
+How do you fix this without downtime?
+
+---
+
+### Q8. Cricket Score System
+100 million users refresh the cricket score simultaneously.
+
+Result:
+
+- 100 million database hits
+- Within one second
+
+**Question:**
+Design a system that survives this load.
+
+---
+
+### Q9. TinyURL Collision
+You designed a TinyURL service similar to Bit.ly.
+
+Two users create URLs simultaneously.
+
+Both receive the same short code.
+
+**Question:**
+How do you prevent collisions?
+
+---
+
+### Q10. Autocomplete Search
+Autocomplete API latency:
+
+- 600 ms
+- 10 million concurrent users typing
+
+Users abandon the application.
+
+**Question:**
+How do you reduce latency?
+
+---
+
+### Q11. IRCTC vs Flipkart
+IRCTC crashes every Tatkal booking.
+
+Flipkart survives Big Billion Days.
+
+Traffic volume is comparable.
+
+**Question:**
+What architectural differences explain this?
+
+---
+
+### Q12. Uneven Load Balancing
+There are:
+
+- 10 application servers
+- One load balancer
+
+One server reaches **95% CPU** while the other nine remain mostly idle.
+
+**Question:**
+How can traffic become so uneven?
+
+---
+
+# Part 2: Microservices & APIs
+
+## Service Communication & Data Flow
+
+### Q13. Cascading Failure
+Server A crashes.
+
+Traffic shifts to Server B.
+
+Server B crashes.
+
+Eventually every server fails.
+
+**Question:**
+What causes this cascading failure?
+
+---
+
+### Q14. Cache Stampede
+Redis becomes unavailable for **30 seconds**.
+
+After recovery:
+
+- 1 million requests
+- Hit the database within 5 seconds
+
+The database collapses.
+
+**Question:**
+How do you prevent cache stampedes?
+
+---
+
+### Q15. Distributed Cache
+Three application servers each maintain their own LRU cache.
+
+The load balancer routes the same user to different servers.
+
+**Question:**
+Is caching still effective? Why or why not?
+
+---
+
+### Q16. Netflix Recommendation System
+Netflix has **300 million users**.
+
+Every watch event updates recommendation models.
+
+**Question:**
+How is this typically designed?
+
+---
+
+### Q17. UPI Verification
+You send money from PhonePe to Google Pay.
+
+PhonePe cannot directly access Google Pay's database.
+
+**Question:**
+How is the UPI ID verified?
+
+---
+
+### Q18. Distributed Tracing
+An API request passes through **20 microservices**.
+
+One service fails.
+
+Logs are spread across all services.
+
+**Question:**
+How do you identify exactly where the failure occurred?
+
+---
+
+# Part 3: Data Consistency & Replication
+
+## Managing Distributed State & Failures
+
+### Q19. Concurrent Document Editing
+Two users edit the same document simultaneously.
+
+One user's changes overwrite the other's.
+
+**Question:**
+How do you prevent data loss?
+
+---
+
+### Q20. Git Commit History
+GitHub instantly displays:
+
+> This branch is 17 commits behind main.
+
+The repository contains millions of commits.
+
+**Question:**
+How does Git compute this efficiently?
+
+---
+
+### Q21. Duplicate Billing
+A billing job starts at midnight.
+
+The server crashes at 12:15 AM.
+
+After recovery:
+
+- The job runs again
+- 1,000 customers are charged twice
+
+**Question:**
+How do you prevent duplicate execution?
+
+---
+
+### Q22. Contradictory Payment Status
+A user receives:
+
+- Payment Succeeded
+- Five minutes later: Payment Failed
+
+Both messages originate from your system.
+
+**Question:**
+How do distributed systems avoid contradictory states?
+
+---
+
+### Q23. JWT Validation
+Service A generates JWT tokens.
+
+- Service B validates them.
+- Service C logs activity.
+
+A network partition occurs.
+
+The same JWT is:
+
+- Accepted by B
+- Rejected by C
+
+**Question:**
+How do you ensure consistent validation?
+
+---
+
+### Q24. Shopping Cart Service
+Users add items to their shopping cart.
+
+An hour later, the cart disappears.
+
+**Question:**
+Design a reliable, persistent, scalable shopping cart service.
+
+---
+
+# Part 4: System Design Patterns
+
+## Architectural Choices & Scalability
+
+### Q25. Global Low-Latency System
+Your application serves users in **100 countries**.
+
+Expected latency:
+
+- Less than 100 ms
+
+All data resides in one US data center.
+
+**Question:**
+How would you redesign the system?
+
+---
+
+### Q26. Uber Nearby Drivers
+Design a system similar to Uber.
+
+You must continuously:
+
+- Update driver locations
+- Query nearby drivers efficiently
+
+**Question:**
+How would you design it?
+
+---
+
+### Q27. Rate Limiter
+Implement rate limiting for a public API.
+
+User tiers:
+
+- Free
+- Pro
+- Enterprise
+
+**Question:**
+How would you build an accurate and scalable rate limiter?
+
+---
+
+### Q28. OLTP vs OLAP
+Your SQL database powers both:
+
+- User transactions
+- Reporting dashboards
+
+Heavy reporting queries block transactional requests.
+
+**Question:**
+How do you separate OLTP and OLAP workloads?
+
+---
+
+### Q29. Order Processing Workflow
+A user clicks **Place Order**.
+
+The workflow includes:
+
+1. Inventory
+2. Payment
+3. Email
+4. Shipping
+
+**Question:**
+How do you guarantee either all steps succeed or none do?
+
+---
+
+### Q30. Social Media Feed
+Design the feed system for an application similar to Instagram.
+
+**Question:**
+How do you efficiently generate and deliver personalized feeds?
+
+---
+
+# Part 5: Advanced Topics & Interview Prep
+
+## Production-Grade Distributed Systems
+
+### Q31. Big Data Pipeline
+Your platform processes:
+
+- 10 TB of data every day
+
+Real-time analytics are required.
+
+**Question:**
+Design the complete data pipeline.
+
+---
+
+### Q32. Multiplayer Game
+Design a multiplayer game like Ludo.
+
+Thousands of players need synchronized game state.
+
+**Question:**
+How would you achieve real-time synchronization?
+
+---
+
+### Q33. Presence Service
+Design a chat application.
+
+Users want to know:
+
+- Online status
+- Last seen
+- Typing indicator
+
+**Question:**
+How would you implement presence?
+
+---
+
+### Q34. DDoS Protection
+Your public API receives traffic that is:
+
+- 100× normal
+
+The backend must remain available.
+
+**Question:**
+How would you defend the infrastructure?
+
+---
+
+### Q35. CDN Design
+Design a global Content Delivery Network.
+
+**Question:**
+How would you cache static assets worldwide while minimizing latency?
+
+---
+
+### Q36. CAP Theorem
+Explain the CAP Theorem.
+
+**Question:**
+During a network partition, how do you choose between:
+
+- Consistency
+- Availability
+
+---
+
+### Q37. Notification System
+Design a push notification system.
+
+Failures occur during delivery.
+
+**Question:**
+How do you guarantee messages are delivered exactly once?
+
+---
+
+### Q38. Password Reset System
+Design a secure password reset flow.
+
+Include:
+
+- Request
+- Token generation
+- Expiration
+- Validation
+- Password update
+
+**Question:**
+How would you build it securely?
+
+---
+
+### Q39. Reverse Proxy vs Load Balancer
+Explain:
+
+- Reverse Proxy
+- Load Balancer
+
+**Question:**
+
+- What problems does each solve?
+- When should each be used?
+
+---
+
+### Q40. Long-Running Background Jobs
+Design a system for background processing.
+
+Example:
+
+- Video transcoding
+- Image processing
+- AI inference
+
+Requirements:
+
+- Reliable
+- Scalable
+- Fault tolerant
+
+**Question:**
+How would you design the processing pipeline?
+
+---
+
+# 📚 Recommended Topics to Master
+
+- Load Balancing
+- API Gateway
+- Reverse Proxy
+- Service Discovery
+- Distributed Caching
+- Redis
+- CDN
+- Database Sharding
+- Replication
+- CQRS
+- Event Sourcing
+- Kafka
+- RabbitMQ
+- Pulsar
+- gRPC
+- REST
+- WebSockets
+- Consistent Hashing
+- Distributed Locking
+- CAP Theorem
+- PACELC
+- Saga Pattern
+- Outbox Pattern
+- Idempotency
+- Circuit Breaker
+- Bulkhead
+- Retry Pattern
+- Distributed Tracing
+- OpenTelemetry
+- Rate Limiting
+- Feature Flags
+- Observability
+- Kubernetes
+- Autoscaling
+- Event-Driven Architecture
+
+---
+
+⭐ These 40 production scenarios cover the most frequently asked system design interview questions for **Senior Software Engineer**, **Staff Engineer**, **Principal Engineer**, **Architect**, and **Engineering Manager** roles.
+
